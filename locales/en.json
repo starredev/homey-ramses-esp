@@ -5,6 +5,8 @@
     "no_remote": "Set the address of a remote the unit is bound to (device settings) so Homey can control it.",
     "invalid_remote": "That is not a valid address. Use the form 29:123456.",
     "invalid_address": "That is not a valid address. Use the form 29:123456.",
+    "brand_by_unit": "__brand__ (reported by the unit)",
+    "brand_by_remote": "__brand__ (derived from a remote)",
     "params_supported": "Yes",
     "params_unsupported": "No",
     "unknown_param": "Unknown parameter.",

@@ -77,6 +77,24 @@ describe('CapabilityStore', () => {
     assert.equal(store.has('measure_humidity'), false);
   });
 
+  it('ends on the last value when it returns while a write is still busy', async () => {
+    const host = new FakeCapabilityHost(['alarm_ramses_fault']);
+    const store = new CapabilityStore(host, recordingLogger());
+    const write = host.setCapabilityValue.bind(host);
+
+    await store.set('alarm_ramses_fault', false);
+    host.setCapabilityValue = async (id, value) => {
+      await new Promise((resolve) => {
+        setImmediate(resolve);
+      });
+      await write(id, value);
+    };
+
+    await Promise.all([store.set('alarm_ramses_fault', true), store.set('alarm_ramses_fault', false)]);
+
+    assert.equal(store.get('alarm_ramses_fault'), false);
+  });
+
   it('logs failed writes instead of throwing', async () => {
     const host = new FakeCapabilityHost(['measure_co2']);
     const logger = recordingLogger();
@@ -85,6 +103,36 @@ describe('CapabilityStore', () => {
     await new CapabilityStore(host, logger).set('measure_co2', 1);
 
     assert.equal(logger.errors.length, 1);
+  });
+
+  it('adds capabilities one at a time, as Homey loses those added at once', async () => {
+    const host = new FakeCapabilityHost();
+    const readings = new ReadingCapabilities(new CapabilityStore(host, recordingLogger()));
+
+    // Homey reads the list, and writes it back a moment later.
+    host.addCapability = async (id) => {
+      const before = new Map(host.values);
+
+      await new Promise((resolve) => {
+        setImmediate(resolve);
+      });
+
+      if (id === 'measure_co2') {
+        throw new Error('busy');
+      }
+
+      host.values = before.set(id, null);
+    };
+
+    const results = await Promise.allSettled([
+      readings.apply('supplyFlow', 62.5),
+      readings.apply('co2', 650),
+      readings.apply('exhaustFlow', 28.3),
+      readings.apply('supplyFlow', 63),
+    ]);
+
+    assert.deepEqual(results.map(({ status }) => status), ['fulfilled', 'rejected', 'fulfilled', 'fulfilled']);
+    assert.deepEqual([...host.values], [['measure_ramses_supply_flow', 63], ['measure_ramses_exhaust_flow', 28.3]]);
   });
 
   it('adds and removes capabilities, with options only when given', async () => {

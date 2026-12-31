@@ -5,6 +5,8 @@
     "no_remote": "Vul het adres in van een afstandsbediening waaraan de unit gekoppeld is (apparaatinstellingen), zodat Homey hem kan bedienen.",
     "invalid_remote": "Dat is geen geldig adres. Gebruik de vorm 29:123456.",
     "invalid_address": "Dat is geen geldig adres. Gebruik de vorm 29:123456.",
+    "brand_by_unit": "__brand__ (gemeld door de unit)",
+    "brand_by_remote": "__brand__ (afgeleid uit een afstandsbediening)",
     "params_supported": "Ja",
     "params_unsupported": "Nee",
     "unknown_param": "Onbekende parameter.",

@@ -140,14 +140,15 @@ veranderen niet meer. Verwijder ze in **Insights** via het menu van de grafiek.
 |---|---|---|
 | **Adres van de afstandsbediening** | automatisch | Namens dit adres verstuurt Homey commando's. Zie [hierboven](#zorgen-dat-homey-de-unit-mag-bedienen). |
 | **Merk** | Automatisch | Zie [Merk](#merk). |
+| **Herkend merk** | – | Het merk dat *Automatisch* gebruikt, en of de unit of een afstandsbediening het verraadde. |
 | **Status opvragen elke** | 5 min | Hoe vaak Homey de unit om zijn status vraagt. `0` zet dat uit; de unit meldt zich daarnaast ook zelf. |
 
 ### Merk
 
 Merken gebruiken dezelfde berichten, maar **nummeren hun standen anders**. Hetzelfde commando betekent *Auto* op een
-Orcon en *Hoog* op een Itho. Met **Automatisch** gebruikt Homey de Orcon-nummering en schakelt het over zodra de
-remotes van de unit een ander merk verraden (Vasco/ClimaRad en Nuaire zijn herkenbaar). Itho is niet van Orcon te
-onderscheiden: **heb je een Itho, kies dan zelf Itho.**
+Orcon en *Hoog* op een Itho. Met **Automatisch** vraagt Homey de unit wie zijn fabrikant is (`10E0`) en gebruikt het de
+nummering van dat merk. Antwoordt de unit niet, dan gebruikt Homey de Orcon-nummering tot de remotes een ander merk
+verraden (Vasco/ClimaRad en Nuaire zijn herkenbaar). **Kloppen de standen niet, kies dan zelf je merk.**
 
 | Merk | Standen |
 |---|---|
@@ -172,7 +173,10 @@ een unit die zelf geen bereik opgeeft, gebruikt deze.
 | Midden: toevoer / afvoer | 0–75 % |
 | Hoog: toevoer / afvoer | 0–100 % |
 | Boost: toevoer en afvoer | 0–100 % |
-| Timer nachtstand, afwezig, hoog, laag, minimum | 0–180 min |
+| Bypasstest | 0 auto, 1 open, 2 dicht |
+| Timer afwezig, laag | 0–180 min |
+| Vochtscenario | 0 midden, 1 hoog |
+| Gevoeligheid vochtsensor | 0–25 % |
 | Nalooptijd vochtsensor | 15–60 min |
 | Temperatuurgrens afvoer / toevoer | 5–25 °C |
 | Comforttemperatuur | 0–30 °C |

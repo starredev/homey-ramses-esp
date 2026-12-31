@@ -86,6 +86,7 @@ export default class FanDevice extends RamsesDevice {
       },
     });
 
+    await this.#showBrand();
     await this.#showRemoteWarning(this.getSetting('remote_id'));
     this.#startPolling(this.getSetting('poll_interval'));
     this.homey.setTimeout(() => {
@@ -113,6 +114,13 @@ export default class FanDevice extends RamsesDevice {
       gateway: this.gatewayId,
       ...this.#schemeOptions(this.getSetting('scheme')),
     });
+  }
+
+  /** @returns {boolean} also while the unit has not named its maker, which tells how it numbers things */
+  get wantsInfo() {
+    const auto = (this.getSetting('scheme') || AUTO_SCHEME) === AUTO_SCHEME;
+
+    return super.wantsInfo || (auto && !this.getStoreValue('brand'));
   }
 
   /** @returns {FanUnit} used by the flow cards */
@@ -164,6 +172,12 @@ export default class FanDevice extends RamsesDevice {
     if (event instanceof SchemeDetected) {
       this.log(`The unit numbers its modes as ${event.scheme} does`);
       await this.setStoreValue('scheme', event.scheme);
+
+      if (event.certain) {
+        await this.setStoreValue('brand', event.scheme);
+      }
+
+      await this.#showBrand();
     }
 
     if (event instanceof FanModeChanged || event instanceof ReadingChanged) {
@@ -202,6 +216,13 @@ export default class FanDevice extends RamsesDevice {
 
     if (changedKeys.includes('scheme')) {
       this.unit.configure(this.#schemeOptions(newSettings.scheme));
+
+      // Once the new setting is stored, which decides whether to ask.
+      this.homey.setTimeout(() => {
+        if (this.wantsInfo) {
+          this.runSafely(() => this.requestInfo());
+        }
+      }, FanDevice.PARAM_SPACING_MS);
     }
 
     if (changedKeys.includes('poll_interval')) {
@@ -289,8 +310,22 @@ export default class FanDevice extends RamsesDevice {
 
     return {
       scheme: schemeById(learn ? this.getStoreValue('scheme') : String(setting)),
-      learnScheme: learn,
+      learnScheme: learn && !this.getStoreValue('brand'),
     };
+  }
+
+  /** Shows which brand Automatic arrived at, and how. */
+  async #showBrand() {
+    const brand = this.getStoreValue('brand');
+    const scheme = brand ?? this.getStoreValue('scheme');
+
+    if (scheme) {
+      await this.setSettings({
+        scheme_detected: this.homey.__(brand ? 'device.brand_by_unit' : 'device.brand_by_remote', {
+          brand: schemeById(scheme).name,
+        }),
+      }).catch(this.error);
+    }
   }
 
   /**
