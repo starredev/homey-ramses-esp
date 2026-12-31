@@ -79,6 +79,40 @@
   "flow": {
     "triggers": [
       {
+        "id": "boost_started",
+        "title": {
+          "en": "A boost started",
+          "nl": "Een boost is gestart"
+        },
+        "tokens": [
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Minutes",
+              "nl": "Minuten"
+            },
+            "example": 30
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Started by",
+              "nl": "Gestart door"
+            },
+            "example": "remote"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=fan|vasco"
+          }
+        ]
+      },
+      {
         "id": "fan_mode_changed",
         "title": {
           "en": "The fan mode changed",
@@ -108,7 +142,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=fan"
+            "filter": "driver_id=fan|vasco"
           }
         ]
       },
@@ -126,7 +160,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=fan"
+            "filter": "driver_id=fan|vasco"
           },
           {
             "name": "mode",
@@ -179,36 +213,16 @@
         ]
       },
       {
-        "id": "boost_started",
+        "id": "fault_off",
         "title": {
-          "en": "A boost started",
-          "nl": "Een boost is gestart"
+          "en": "The fault of the unit is gone",
+          "nl": "De storing van de unit is weg"
         },
-        "tokens": [
-          {
-            "name": "minutes",
-            "type": "number",
-            "title": {
-              "en": "Minutes",
-              "nl": "Minuten"
-            },
-            "example": 30
-          },
-          {
-            "name": "source",
-            "type": "string",
-            "title": {
-              "en": "Started by",
-              "nl": "Gestart door"
-            },
-            "example": "remote"
-          }
-        ],
         "args": [
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=fan"
+            "filter": "driver_id=fan|vasco"
           }
         ]
       },
@@ -222,21 +236,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=fan"
-          }
-        ]
-      },
-      {
-        "id": "fault_off",
-        "title": {
-          "en": "The fault of the unit is gone",
-          "nl": "De storing van de unit is weg"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=fan"
+            "filter": "driver_id=fan|vasco"
           }
         ]
       },
@@ -250,7 +250,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=fan"
+            "filter": "driver_id=fan|vasco"
           }
         ]
       },
@@ -754,7 +754,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=fan"
+            "filter": "driver_id=fan|vasco"
           },
           {
             "name": "mode",
@@ -816,7 +816,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=fan"
+            "filter": "driver_id=fan|vasco"
           }
         ]
       },
@@ -837,6 +837,79 @@
     ],
     "actions": [
       {
+        "id": "request_status",
+        "title": {
+          "en": "Ask the unit for its status",
+          "nl": "Vraag de status van de unit op"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=fan|vasco"
+          }
+        ]
+      },
+      {
+        "id": "reset_filter",
+        "title": {
+          "en": "Reset the filter counter",
+          "nl": "Zet de filterteller terug"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=fan|vasco"
+          }
+        ]
+      },
+      {
+        "id": "set_bypass",
+        "title": {
+          "en": "Set the bypass",
+          "nl": "Zet de bypass"
+        },
+        "titleFormatted": {
+          "en": "Set the bypass to [[mode]]",
+          "nl": "Zet de bypass op [[mode]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=fan|vasco"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "auto",
+                "label": {
+                  "en": "Auto",
+                  "nl": "Auto"
+                }
+              },
+              {
+                "id": "on",
+                "label": {
+                  "en": "Open",
+                  "nl": "Open"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Closed",
+                  "nl": "Dicht"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "set_fan_mode",
         "title": {
           "en": "Set the fan mode",
@@ -850,7 +923,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=fan"
+            "filter": "driver_id=fan|vasco"
           },
           {
             "name": "mode",
@@ -903,108 +976,6 @@
         ]
       },
       {
-        "id": "start_boost",
-        "title": {
-          "en": "Start a boost",
-          "nl": "Start een boost"
-        },
-        "titleFormatted": {
-          "en": "Run on high for [[minutes]] minutes",
-          "nl": "Draai [[minutes]] minuten op hoog"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=fan"
-          },
-          {
-            "name": "minutes",
-            "type": "number",
-            "min": 1,
-            "max": 255,
-            "step": 1,
-            "placeholder": {
-              "en": "30",
-              "nl": "30"
-            }
-          }
-        ]
-      },
-      {
-        "id": "reset_filter",
-        "title": {
-          "en": "Reset the filter counter",
-          "nl": "Zet de filterteller terug"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=fan"
-          }
-        ]
-      },
-      {
-        "id": "request_status",
-        "title": {
-          "en": "Ask the unit for its status",
-          "nl": "Vraag de status van de unit op"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=fan"
-          }
-        ]
-      },
-      {
-        "id": "set_bypass",
-        "title": {
-          "en": "Set the bypass",
-          "nl": "Zet de bypass"
-        },
-        "titleFormatted": {
-          "en": "Set the bypass to [[mode]]",
-          "nl": "Zet de bypass op [[mode]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=fan"
-          },
-          {
-            "name": "mode",
-            "type": "dropdown",
-            "values": [
-              {
-                "id": "auto",
-                "label": {
-                  "en": "Auto",
-                  "nl": "Auto"
-                }
-              },
-              {
-                "id": "on",
-                "label": {
-                  "en": "Open",
-                  "nl": "Open"
-                }
-              },
-              {
-                "id": "off",
-                "label": {
-                  "en": "Closed",
-                  "nl": "Dicht"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      {
         "id": "set_fan_param",
         "title": {
           "en": "Set a parameter",
@@ -1022,7 +993,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=fan"
+            "filter": "driver_id=fan|vasco"
           },
           {
             "name": "param",
@@ -1038,6 +1009,35 @@
             "placeholder": {
               "en": "Value",
               "nl": "Waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "start_boost",
+        "title": {
+          "en": "Start a boost",
+          "nl": "Start een boost"
+        },
+        "titleFormatted": {
+          "en": "Run on high for [[minutes]] minutes",
+          "nl": "Draai [[minutes]] minuten op hoog"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=fan|vasco"
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "min": 1,
+            "max": 255,
+            "step": 1,
+            "placeholder": {
+              "en": "30",
+              "nl": "30"
             }
           }
         ]
@@ -1337,8 +1337,8 @@
               },
               "value": "auto",
               "hint": {
-                "en": "Brands number their modes differently. Automatic uses Orcon numbering and switches when the unit's remotes reveal another brand.",
-                "nl": "Merken nummeren hun standen verschillend. Automatisch gebruikt de Orcon-nummering en schakelt om als de remotes van de unit een ander merk verraden."
+                "en": "Brands number their modes differently. Automatic asks the unit who made it; without an answer it uses the Orcon numbering until a remote reveals another brand.",
+                "nl": "Merken nummeren hun standen verschillend. Automatisch vraagt de unit wie zijn fabrikant is; zonder antwoord geldt de Orcon-nummering tot een afstandsbediening een ander merk verraadt."
               },
               "values": [
                 {
@@ -1386,6 +1386,19 @@
               ]
             },
             {
+              "id": "scheme_detected",
+              "type": "label",
+              "label": {
+                "en": "Detected brand",
+                "nl": "Herkend merk"
+              },
+              "value": "-",
+              "hint": {
+                "en": "The brand Automatic uses. A brand you choose yourself takes precedence.",
+                "nl": "Het merk dat Automatisch gebruikt. Een merk dat je zelf kiest, gaat voor."
+              }
+            },
+            {
               "id": "poll_interval",
               "type": "number",
               "label": {
@@ -1422,8 +1435,8 @@
               },
               "value": "-",
               "hint": {
-                "en": "Only heat recovery units (Orcon HRC, Vasco, ClimaRad and others) have parameters. The values are read from the unit; a change is written to it, within the range the unit reports.",
-                "nl": "Alleen warmteterugwinunits (Orcon HRC, Vasco, ClimaRad en andere) hebben parameters. De waarden worden uit de unit gelezen; een wijziging wordt naar de unit geschreven, binnen het bereik dat de unit opgeeft."
+                "en": "Only heat recovery units (Orcon HRC, ClimaRad and others) have parameters. A Vasco has its own; add it as a Vasco heat recovery unit. The values are read from the unit; a change is written to it, within the range the unit reports.",
+                "nl": "Alleen warmteterugwinunits (Orcon HRC, ClimaRad en andere) hebben parameters. Een Vasco heeft eigen parameters; voeg hem toe als Vasco WTW. De waarden worden uit de unit gelezen; een wijziging wordt naar de unit geschreven, binnen het bereik dat de unit opgeeft."
               }
             },
             {
@@ -1561,14 +1574,11 @@
               "id": "param_4B",
               "type": "number",
               "label": {
-                "en": "Night mode timer",
-                "nl": "Timer nachtstand"
+                "en": "Bypass test (0 auto, 1 open, 2 closed)",
+                "nl": "Bypasstest (0 auto, 1 open, 2 dicht)"
               },
               "value": 0,
-              "step": 10,
-              "units": {
-                "en": "min"
-              }
+              "step": 1
             },
             {
               "id": "param_4C",
@@ -1587,14 +1597,11 @@
               "id": "param_4E",
               "type": "number",
               "label": {
-                "en": "High mode timer",
-                "nl": "Timer hoog"
+                "en": "Humidity scenario (0 medium, 1 high)",
+                "nl": "Vochtscenario (0 midden, 1 hoog)"
               },
               "value": 0,
-              "step": 10,
-              "units": {
-                "en": "min"
-              }
+              "step": 1
             },
             {
               "id": "param_50",
@@ -1613,13 +1620,13 @@
               "id": "param_52",
               "type": "number",
               "label": {
-                "en": "Trickle mode timer",
-                "nl": "Timer minimum"
+                "en": "Humidity sensor sensitivity",
+                "nl": "Gevoeligheid vochtsensor"
               },
               "value": 0,
-              "step": 10,
+              "step": 0.1,
               "units": {
-                "en": "min"
+                "en": "%"
               }
             },
             {
@@ -2043,6 +2050,348 @@
       ],
       "id": "sensor",
       "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Bus",
+            "nl": "Bus"
+          },
+          "children": [
+            {
+              "id": "model",
+              "type": "label",
+              "label": {
+                "en": "Model",
+                "nl": "Type"
+              },
+              "value": "-"
+            },
+            {
+              "id": "address",
+              "type": "label",
+              "label": {
+                "en": "Address",
+                "nl": "Adres"
+              },
+              "value": "-"
+            },
+            {
+              "id": "gateway",
+              "type": "label",
+              "label": {
+                "en": "Found through gateway",
+                "nl": "Gevonden via gateway"
+              },
+              "value": "-"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": {
+        "en": "Vasco heat recovery unit",
+        "nl": "Vasco WTW"
+      },
+      "class": "fan",
+      "capabilities": [
+        "ramses_fan_mode",
+        "measure_ramses_fan_mode_label",
+        "measure_ramses_fan_mode_level",
+        "button.bind_remote"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "rf868"
+      ],
+      "images": {
+        "small": "/drivers/vasco/assets/images/small.png",
+        "large": "/drivers/vasco/assets/images/large.png",
+        "xlarge": "/drivers/vasco/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "intro",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "prev": "intro",
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "capabilitiesOptions": {
+        "button.bind_remote": {
+          "maintenanceAction": true,
+          "title": {
+            "en": "Bind Homey as a remote",
+            "nl": "Koppel Homey als afstandsbediening"
+          },
+          "desc": {
+            "en": "Put the unit in binding mode first (switch its power off and on, then bind right away). Homey then gets its own remote address.",
+            "nl": "Zet de unit eerst in koppelmodus (stroom eraf en erop, daarna meteen koppelen). Homey krijgt dan een eigen afstandsbedieningsadres."
+          }
+        }
+      },
+      "id": "vasco",
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Control",
+            "nl": "Bediening"
+          },
+          "children": [
+            {
+              "id": "remote_id",
+              "type": "text",
+              "label": {
+                "en": "Remote address",
+                "nl": "Adres van de afstandsbediening"
+              },
+              "value": "",
+              "hint": {
+                "en": "Homey sends commands in the name of a remote the unit is bound to, e.g. 29:173894. It is filled in automatically when the remote was seen on the bus.",
+                "nl": "Homey verstuurt commando's namens een afstandsbediening waaraan de unit gekoppeld is, bv. 29:173894. Wordt automatisch ingevuld als de remote op de bus gezien is."
+              }
+            },
+            {
+              "id": "poll_interval",
+              "type": "number",
+              "label": {
+                "en": "Ask for status every",
+                "nl": "Status opvragen elke"
+              },
+              "value": 5,
+              "min": 0,
+              "max": 60,
+              "units": {
+                "en": "min",
+                "nl": "min"
+              },
+              "hint": {
+                "en": "0 turns asking off; the unit still reports on its own.",
+                "nl": "0 zet opvragen uit; de unit meldt zich daarnaast zelf."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Parameters",
+            "nl": "Parameters"
+          },
+          "children": [
+            {
+              "id": "params_status",
+              "type": "label",
+              "label": {
+                "en": "Supported by this unit",
+                "nl": "Ondersteund door deze unit"
+              },
+              "value": "-",
+              "hint": {
+                "en": "The values are read from the unit; a change is written to it, within the range the unit reports.",
+                "nl": "De waarden worden uit de unit gelezen; een wijziging wordt naar de unit geschreven, binnen het bereik dat de unit opgeeft."
+              }
+            },
+            {
+              "id": "param_0B",
+              "type": "number",
+              "label": {
+                "en": "High: supply",
+                "nl": "Hoogstand: toevoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "m³/h"
+              }
+            },
+            {
+              "id": "param_0C",
+              "type": "number",
+              "label": {
+                "en": "High: exhaust",
+                "nl": "Hoogstand: afvoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "m³/h"
+              }
+            },
+            {
+              "id": "param_53",
+              "type": "number",
+              "label": {
+                "en": "Party: supply",
+                "nl": "Partystand: toevoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "%"
+              }
+            },
+            {
+              "id": "param_54",
+              "type": "number",
+              "label": {
+                "en": "Party: exhaust",
+                "nl": "Partystand: afvoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "%"
+              }
+            },
+            {
+              "id": "param_09",
+              "type": "number",
+              "label": {
+                "en": "Medium: supply",
+                "nl": "Middenstand: toevoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "%"
+              }
+            },
+            {
+              "id": "param_0A",
+              "type": "number",
+              "label": {
+                "en": "Medium: exhaust",
+                "nl": "Middenstand: afvoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "%"
+              }
+            },
+            {
+              "id": "param_07",
+              "type": "number",
+              "label": {
+                "en": "Low: supply",
+                "nl": "Laagstand: toevoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "%"
+              }
+            },
+            {
+              "id": "param_08",
+              "type": "number",
+              "label": {
+                "en": "Low: exhaust",
+                "nl": "Laagstand: afvoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "%"
+              }
+            },
+            {
+              "id": "param_51",
+              "type": "number",
+              "label": {
+                "en": "Holiday: supply",
+                "nl": "Vakantiestand: toevoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "%"
+              }
+            },
+            {
+              "id": "param_52",
+              "type": "number",
+              "label": {
+                "en": "Holiday: exhaust",
+                "nl": "Vakantiestand: afvoer"
+              },
+              "value": 0,
+              "step": 1,
+              "units": {
+                "en": "%"
+              }
+            },
+            {
+              "id": "param_20",
+              "type": "number",
+              "label": {
+                "en": "Bypass: indoor temperature",
+                "nl": "Bypass: binnentemperatuur"
+              },
+              "value": 0,
+              "step": 0.1,
+              "units": {
+                "en": "°C"
+              }
+            },
+            {
+              "id": "param_24",
+              "type": "number",
+              "label": {
+                "en": "Pre-heater: outdoor temperature",
+                "nl": "Voorverwarming: buitentemperatuur"
+              },
+              "value": 0,
+              "step": 0.1,
+              "units": {
+                "en": "°C"
+              }
+            },
+            {
+              "id": "param_25",
+              "type": "number",
+              "label": {
+                "en": "Minimum supply temperature",
+                "nl": "Minimale toevoertemperatuur"
+              },
+              "value": 0,
+              "step": 0.1,
+              "units": {
+                "en": "°C"
+              }
+            },
+            {
+              "id": "param_2B",
+              "type": "number",
+              "label": {
+                "en": "Time to change filter",
+                "nl": "Filter vervangen na"
+              },
+              "value": 0,
+              "step": 30,
+              "units": {
+                "en": "days",
+                "nl": "dagen"
+              }
+            }
+          ]
+        },
         {
           "type": "group",
           "label": {

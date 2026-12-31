@@ -1,0 +1,29 @@
+{
+  "id": "start_boost",
+  "title": {
+    "en": "Start a boost",
+    "nl": "Start een boost"
+  },
+  "titleFormatted": {
+    "en": "Run on high for [[minutes]] minutes",
+    "nl": "Draai [[minutes]] minuten op hoog"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    },
+    {
+      "name": "minutes",
+      "type": "number",
+      "min": 1,
+      "max": 255,
+      "step": 1,
+      "placeholder": {
+        "en": "30",
+        "nl": "30"
+      }
+    }
+  ]
+}

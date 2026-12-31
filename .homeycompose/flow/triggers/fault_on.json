@@ -1,0 +1,14 @@
+{
+  "id": "fault_on",
+  "title": {
+    "en": "The unit reported a fault",
+    "nl": "De unit meldde een storing"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    }
+  ]
+}

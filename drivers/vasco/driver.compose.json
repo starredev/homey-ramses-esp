@@ -1,0 +1,57 @@
+{
+  "name": {
+    "en": "Vasco heat recovery unit",
+    "nl": "Vasco WTW"
+  },
+  "class": "fan",
+  "capabilities": [
+    "ramses_fan_mode",
+    "measure_ramses_fan_mode_label",
+    "measure_ramses_fan_mode_level",
+    "button.bind_remote"
+  ],
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "rf868"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "intro",
+      "navigation": {
+        "next": "list_devices"
+      }
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "prev": "intro",
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ],
+  "capabilitiesOptions": {
+    "button.bind_remote": {
+      "maintenanceAction": true,
+      "title": {
+        "en": "Bind Homey as a remote",
+        "nl": "Koppel Homey als afstandsbediening"
+      },
+      "desc": {
+        "en": "Put the unit in binding mode first (switch its power off and on, then bind right away). Homey then gets its own remote address.",
+        "nl": "Zet de unit eerst in koppelmodus (stroom eraf en erop, daarna meteen koppelen). Homey krijgt dan een eigen afstandsbedieningsadres."
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "fan_mode_changed",
+  "title": {
+    "en": "The fan mode changed",
+    "nl": "De ventilatiestand veranderde"
+  },
+  "tokens": [
+    {
+      "name": "mode",
+      "type": "string",
+      "title": {
+        "en": "Mode",
+        "nl": "Stand"
+      },
+      "example": "high"
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "title": {
+        "en": "Changed by",
+        "nl": "Veranderd door"
+      },
+      "example": "remote"
+    }
+  ],
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    }
+  ]
+}

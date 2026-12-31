@@ -33,6 +33,9 @@ bus all the time and remembers every device it hears, across restarts.
 Capabilities appear when the unit reports them, so a unit without a CO₂ sensor never shows an empty CO₂ tile.
 Homey asks the unit for its status every few minutes (configurable).
 
+**Vasco heat recovery unit**. The same, for a Vasco: it numbers its parameters its own way, so it has a device type of
+its own.
+
 **Remote**. A physical remote becomes a flow trigger: *the High button was pressed*. A press arrives as a burst
 of identical radio frames; the app counts it once. Commands Homey sends in the remote's name do not trigger it.
 

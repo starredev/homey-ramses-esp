@@ -8,8 +8,9 @@ import { FanCards, FanFlowCards } from '../lib/homey/flows/FanFlowCards.js';
 import { FanCommands } from '../lib/ramses/commands.js';
 import { decode } from '../lib/ramses/decoders.js';
 import {
-  decodeParam, encodeParam, FAN_PARAMS, paramById,
+  decodeParam, encodeParam, FAN_PARAMS, paramById, VASCO_PARAMS,
 } from '../lib/ramses/FanParams.js';
+import { SCHEMES } from '../lib/ramses/FanScheme.js';
 import { Packet } from '../lib/ramses/Packet.js';
 import { FakeFlow, recordingLogger } from './fakes.js';
 
@@ -100,20 +101,28 @@ describe('FanParams', () => {
     assert.equal(decodeParam('0000AA000000000000000000000000FFFE00000001A600')?.max, 0xfffe);
   });
 
-  it('leaves the ranges to the unit, so the settings form never rejects a save', () => {
-    /** @type {Array<{ id?: string, type?: string, value?: number, min?: number, max?: number, children?: any[] }>} */
-    const groups = JSON.parse(readFileSync(new URL('../drivers/fan/driver.settings.compose.json', import.meta.url), 'utf8'));
-    const settings = groups.flatMap((group) => group.children ?? []);
+  for (const [driver, params] of Object.entries({ fan: FAN_PARAMS, vasco: VASCO_PARAMS })) {
+    it(`leaves the ranges to the unit, so the settings form of ${driver} never rejects a save`, () => {
+      const file = new URL(`../drivers/${driver}/driver.settings.compose.json`, import.meta.url);
+      /** @type {Array<{ id?: string, type?: string, value?: number, min?: number, max?: number, children?: any[] }>} */
+      const groups = JSON.parse(readFileSync(file, 'utf8'));
+      const settings = groups.flatMap((group) => group.children ?? []);
 
-    for (const setting of settings.filter((candidate) => candidate.type === 'number')) {
-      assert.ok(setting.min === undefined || Number(setting.value) >= setting.min, `${setting.id} default below min`);
-      assert.ok(setting.max === undefined || Number(setting.value) <= setting.max, `${setting.id} default above max`);
+      for (const setting of settings.filter((candidate) => candidate.type === 'number')) {
+        assert.ok(setting.min === undefined || Number(setting.value) >= setting.min, `${setting.id} default below min`);
+        assert.ok(setting.max === undefined || Number(setting.value) <= setting.max, `${setting.id} default above max`);
 
-      if (String(setting.id).startsWith('param_')) {
-        assert.equal(setting.min ?? setting.max, undefined, `${setting.id} has a fixed range`);
+        if (String(setting.id).startsWith('param_')) {
+          assert.equal(setting.min ?? setting.max, undefined, `${setting.id} has a fixed range`);
+        }
       }
-    }
-  });
+
+      assert.deepEqual(
+        settings.filter(({ id }) => /^param_/.test(id)).map(({ id }) => id),
+        params.map(({ id }) => `param_${id}`),
+      );
+    });
+  }
 
   it('knows its parameters by id', () => {
     assert.equal(paramById('3f')?.name.nl, 'Laag: toevoer');
@@ -133,6 +142,85 @@ describe('FanParams', () => {
 
     assert.equal(commands.getParam(GATEWAY, '3f').toFrame(), `RQ --- ${GATEWAY} ${UNIT} --:------ 2411 003 00003F`);
     assert.equal(commands.setParam('3F', 45).verb, 'W');
+  });
+});
+
+describe('Vasco parameters', () => {
+  /** Replies of a T500 to the Vasco gateway, with the values the Vasco app shows. */
+  const REPLIES = Object.freeze({
+    '00000B0E100000015E00000000000003E80000000164': ['0B', 350],
+    '00000C0F100000015E00000000000003E80000000164': ['0C', 350],
+    '0000530C000000004B00000000000000640000000164': ['53', 75],
+    '0000540D000000004B00000000000000640000000164': ['54', 75],
+    '00000908000000003C00000000000000640000000164': ['09', 60],
+    '00000A09000000003C00000000000000640000000164': ['0A', 60],
+    '00000706000000002800000000000000640000000164': ['07', 40],
+    '00000807000000002800000000000000640000000164': ['08', 40],
+    '0000510A000000001900000000000000640000000164': ['51', 25],
+    '0000520B000000001900000000000000640000000164': ['52', 25],
+    '0000202B91000000DCFFFFFF38000001F40000000164': ['20', 22],
+    '0000242F910000FFE2FFFFFF38000001F40000000164': ['24', -3],
+    '000025309100000064FFFFFF38000001F40000000164': ['25', 10],
+    '00002B3810000002D000000000000007080000001E64': ['2B', 720],
+  });
+
+  it('reads every parameter as the Vasco app shows it', () => {
+    assert.deepEqual(VASCO_PARAMS.map((param) => param.id), Object.values(REPLIES).map(([id]) => id));
+
+    for (const [payload, [id, value]] of Object.entries(REPLIES)) {
+      const param = decodeParam(payload, VASCO_PARAMS);
+
+      assert.deepEqual([param?.id, param?.value], [id, value]);
+    }
+
+    assert.equal(decodeParam('00000B0E10000000FF00000000000003E80000000164', VASCO_PARAMS)?.value, 255);
+  });
+
+  it('writes exactly the frame the Vasco gateway writes', () => {
+    const low = decodeParam('00000706000000002300000000000000640000000164', VASCO_PARAMS);
+    const frost = decodeParam('0000242F910000FFE2FFFFFF38000001F40000000164', VASCO_PARAMS);
+
+    assert.equal(low?.value, 35);
+    assert.equal(encodeParam('07', 40, low, VASCO_PARAMS), '00000700000000002800000000000000000000000000');
+    assert.equal(encodeParam('24', -4, frost, VASCO_PARAMS), `0000240091${'0000FFD8'}${'0'.repeat(26)}`);
+    assert.throws(() => encodeParam('07', 101, low, VASCO_PARAMS), /between 0 and 100/);
+  });
+
+  it('ignores a parameter of another type, and writes none the unit did not report', () => {
+    assert.equal(decodeParam('0000070F0F0000002800000000000000640000000164', VASCO_PARAMS), null);
+    assert.throws(() => encodeParam('07', 40, null, VASCO_PARAMS), /not reported/);
+  });
+
+  it('shows no value under an Orcon name when the type tells it is another parameter', () => {
+    assert.equal(decodeParam('00003D4A100000015E0000000000000E100000000164'), null);
+    assert.equal(decodeParam('00003E4B10000007080000000000000E100000000164'), null);
+    assert.equal(decodeParam('0000524A010000000A00000000000000FA00000001A632')?.value, 1);
+  });
+
+  it('refuses parameters of another brand, and forgets them when the brand becomes known', async () => {
+    /** @type {Packet[]} */
+    const sent = [];
+    const fan = new FanUnit({
+      address: UNIT,
+      remote: REMOTE,
+      gateway: GATEWAY,
+      send: async (frame) => {
+        sent.push(frame);
+      },
+    });
+    const reply = packet(`RP --- ${UNIT} ${GATEWAY} --:------ 2411 022 0000540D000000004B00000000000000640000000164`);
+
+    fan.accept(reply);
+    assert.equal(fan.param('54')?.value, 75);
+
+    fan.configure({ scheme: SCHEMES.vasco });
+    assert.equal(fan.param('54'), null);
+    await assert.rejects(fan.setParam('54', 50), ValidationError);
+    await assert.rejects(fan.setParam('3F', 50), ValidationError);
+
+    fan.accept(reply);
+    await fan.setParam('54', 50);
+    assert.equal(sent.at(-1)?.payload, '00005400000000003200000000000000000000000000');
   });
 });
 
@@ -207,6 +295,10 @@ describe('FanFlowCards parameters', () => {
 
     assert.ok(found.some((param) => param.id === '3F' && param.name === 'Laag: toevoer'));
     assert.deepEqual(cards.searchParams('3f').map((param) => param.id), ['3F']);
+    const vasco = { unit: { scheme: SCHEMES.vasco } };
+    const offered = /** @type {Array<{ id: string }>} */ (await /** @type {any} */ (search)?.('54', { device: vasco }));
+
+    assert.deepEqual(offered.map((param) => /** @type {any} */ (param).name), ['Partystand: afvoer']);
     assert.equal(new FanFlowCards(flow, recordingLogger()).searchParams('comfort')[0].name, 'Comfort temperature');
 
     await flow.actions.get(FanCards.SET_PARAM)?.({ device, param: { id: '75' }, value: 21 });

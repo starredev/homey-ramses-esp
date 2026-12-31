@@ -1,0 +1,66 @@
+{
+  "id": "fan_mode_is",
+  "title": {
+    "en": "The fan mode !{{is|isn't}}…",
+    "nl": "De ventilatiestand !{{is|is niet}}…"
+  },
+  "titleFormatted": {
+    "en": "The fan mode !{{is|isn't}} [[mode]]",
+    "nl": "De ventilatiestand !{{is|is niet}} [[mode]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    },
+    {
+      "name": "mode",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "low",
+          "label": {
+            "en": "Low",
+            "nl": "Laag"
+          }
+        },
+        {
+          "id": "medium",
+          "label": {
+            "en": "Medium",
+            "nl": "Midden"
+          }
+        },
+        {
+          "id": "high",
+          "label": {
+            "en": "High",
+            "nl": "Hoog"
+          }
+        },
+        {
+          "id": "auto",
+          "label": {
+            "en": "Auto",
+            "nl": "Auto"
+          }
+        },
+        {
+          "id": "away",
+          "label": {
+            "en": "Away",
+            "nl": "Afwezig"
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "nl": "Uit"
+          }
+        }
+      ]
+    }
+  ]
+}

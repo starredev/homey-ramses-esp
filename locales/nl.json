@@ -5,8 +5,11 @@
     "no_remote": "Vul het adres in van een afstandsbediening waaraan de unit gekoppeld is (apparaatinstellingen), zodat Homey hem kan bedienen.",
     "invalid_remote": "Dat is geen geldig adres. Gebruik de vorm 29:123456.",
     "invalid_address": "Dat is geen geldig adres. Gebruik de vorm 29:123456.",
+    "brand_by_unit": "__brand__ (gemeld door de unit)",
+    "brand_by_remote": "__brand__ (afgeleid uit een afstandsbediening)",
     "params_supported": "Ja",
     "params_unsupported": "Nee",
+    "param_other_brand": "Dit merk heeft eigen parameters. Wijzig ze met de flowkaart Zet [parameter] op [waarde], of voeg de unit toe als Vasco WTW om ze in de instellingen te krijgen.",
     "unknown_param": "Onbekende parameter.",
     "binding_started": "Koppelen… Zet de unit nu in koppelmodus (Orcon: stroom eraf en erop). Homey blijft het 90 seconden proberen.",
     "binding_timeout": "Geen unit antwoordde. Zet de unit eerst in koppelmodus (Orcon: stroom eraf en erop) en probeer het daarna binnen 2 minuten opnieuw."
@@ -21,14 +24,20 @@
     "no_gateway": "Voeg eerst je ramses_esp-gateway toe; via die gateway vindt Homey de andere apparaten.",
     "name": {
       "fan": "Ventilatie-unit __id__",
+      "vasco": "Vasco WTW __id__",
       "remote": "Afstandsbediening __id__",
       "sensor": "Ruimtesensor __id__",
-      "virtual_sensor": "Virtuele CO₂-sensor"
+      "virtual_sensor": "Virtuele CO₂-sensor",
+      "unsure": "Unit __id__ (merk onbekend)"
     },
     "intro": {
       "fan": {
         "title": "Ventilatie-unit zoeken",
         "text": "Homey toont de ventilatie-units die de gateway gehoord heeft. Staat hij er niet bij? Druk op een knop van de afstandsbediening, wacht een paar seconden en ga verder: de unit antwoordt en verschijnt. Zoeken duurt maximaal 30 seconden. In een appartementencomplex zie je mogelijk ook de units van je buren: kies de jouwe op adres (op de unit, of het FAN-ID uit je oude Home Assistant-config)."
+      },
+      "vasco": {
+        "title": "Vasco WTW zoeken",
+        "text": "Homey vraagt de ventilatie-units die de gateway gehoord heeft wie hun fabrikant is, en toont die van Vasco. Meldt geen enkele unit dat, dan zie je de units die niet antwoordden, als ‘merk onbekend’: kies de jouwe op adres. Staat hij er niet bij? Druk op een knop van de afstandsbediening, wacht een paar seconden en probeer het opnieuw."
       },
       "remote": {
         "title": "Afstandsbediening zoeken",

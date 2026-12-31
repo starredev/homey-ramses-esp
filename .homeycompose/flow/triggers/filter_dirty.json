@@ -1,0 +1,14 @@
+{
+  "id": "filter_dirty",
+  "title": {
+    "en": "The filter needs replacing",
+    "nl": "Het filter moet vervangen worden"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    }
+  ]
+}

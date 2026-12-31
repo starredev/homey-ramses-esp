@@ -434,6 +434,30 @@ describe('FanUnit', () => {
     assert.equal(fixed.fan.scheme, SCHEMES.orcon);
   });
 
+  it('takes its brand from the maker the unit reports, over what remotes suggest', () => {
+    const { fan, events } = unit();
+    const command = packet(` I --- ${REMOTE} ${UNIT} --:------ 22F1 003 000506`);
+
+    fan.accept(command);
+    assert.equal(fan.scheme, SCHEMES.vasco);
+
+    fan.accept(packet(`RP --- ${UNIT} ${GATEWAY} --:------ 10E0 029 000001C81D150765FFFFFFFFFFFFFFFFFFFF564D432D30375250303100`));
+    assert.equal(fan.scheme, SCHEMES.climarad);
+    assert.ok(events.some((event) => event instanceof SchemeDetected && event.scheme === 'climarad' && event.certain));
+
+    fan.accept(command);
+    assert.equal(fan.scheme, SCHEMES.climarad);
+  });
+
+  it('keeps the brand the user chose, whatever the unit reports', () => {
+    const { fan } = unit();
+
+    fan.configure({ scheme: SCHEMES.itho, learnScheme: false });
+    fan.accept(packet(`RP --- ${UNIT} ${GATEWAY} --:------ 10E0 030 000001C83A190F66FFFFFFFFFFFFFFFFFFFF564D442D3137525053303100`));
+
+    assert.equal(fan.scheme, SCHEMES.itho);
+  });
+
   it('commands in the numbering of its brand', async () => {
     const { fan, sent } = unit();
 

@@ -1,0 +1,14 @@
+{
+  "id": "reset_filter",
+  "title": {
+    "en": "Reset the filter counter",
+    "nl": "Zet de filterteller terug"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    }
+  ]
+}

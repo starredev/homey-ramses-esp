@@ -5,8 +5,11 @@
     "no_remote": "Set the address of a remote the unit is bound to (device settings) so Homey can control it.",
     "invalid_remote": "That is not a valid address. Use the form 29:123456.",
     "invalid_address": "That is not a valid address. Use the form 29:123456.",
+    "brand_by_unit": "__brand__ (reported by the unit)",
+    "brand_by_remote": "__brand__ (derived from a remote)",
     "params_supported": "Yes",
     "params_unsupported": "No",
+    "param_other_brand": "This brand has parameters of its own. Change them with the flow card Set [parameter] to [value], or add the unit as a Vasco heat recovery unit to have them in the settings.",
     "unknown_param": "Unknown parameter.",
     "binding_started": "Binding… Put the unit in binding mode now (Orcon: switch its power off and on). Homey keeps trying for 90 seconds.",
     "binding_timeout": "No unit answered. Put the unit in binding mode first (Orcon: switch its power off and on), then try again within 2 minutes."
@@ -21,14 +24,20 @@
     "no_gateway": "Add your ramses_esp gateway first; Homey finds the other devices through it.",
     "name": {
       "fan": "Ventilation unit __id__",
+      "vasco": "Vasco __id__",
       "remote": "Remote __id__",
       "sensor": "Room sensor __id__",
-      "virtual_sensor": "Virtual CO₂ sensor"
+      "virtual_sensor": "Virtual CO₂ sensor",
+      "unsure": "Unit __id__ (brand unknown)"
     },
     "intro": {
       "fan": {
         "title": "Find the ventilation unit",
         "text": "Homey lists the ventilation units the gateway has heard. Not listed? Press a button on the remote, wait a few seconds and continue: the unit answers and shows up. Searching takes up to 30 seconds. In an apartment building you may also see your neighbours' units: pick yours by its address (on the unit, or the FAN ID in your old Home Assistant config)."
+      },
+      "vasco": {
+        "title": "Find your Vasco",
+        "text": "Homey asks the ventilation units the gateway heard who made them, and lists those of Vasco. When none says so, it lists the units that did not answer, as “brand unknown”: pick yours by address. Is it missing? Press a button on the remote, wait a few seconds and try again."
       },
       "remote": {
         "title": "Find the remote",

@@ -1,0 +1,34 @@
+{
+  "id": "boost_started",
+  "title": {
+    "en": "A boost started",
+    "nl": "Een boost is gestart"
+  },
+  "tokens": [
+    {
+      "name": "minutes",
+      "type": "number",
+      "title": {
+        "en": "Minutes",
+        "nl": "Minuten"
+      },
+      "example": 30
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "title": {
+        "en": "Started by",
+        "nl": "Gestart door"
+      },
+      "example": "remote"
+    }
+  ],
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    }
+  ]
+}

@@ -11,8 +11,11 @@ import { RealtimeHub } from './lib/homey/RealtimeHub.js';
 /** @typedef {import('./lib/homey/FanPresenter.js').FanSource} FanSource */
 /** @typedef {import('./drivers/fan/device.js').default} FanDevice */
 
+/** Drivers of ventilation units. */
+const FAN_DRIVER_IDS = Object.freeze(['fan', 'vasco']);
+
 /** Drivers whose devices are identified by a bus address. */
-const DRIVER_IDS = Object.freeze(['gateway', 'fan', 'remote', 'sensor', 'virtual_sensor']);
+const DRIVER_IDS = Object.freeze(['gateway', 'fan', 'vasco', 'remote', 'sensor', 'virtual_sensor']);
 
 /**
  * Composition root. Creates the app-wide services: the register of gateways
@@ -94,6 +97,7 @@ export default class RamsesApp extends Homey.App {
         gateway: gateway.id,
         echo: context.echo,
         time: Date.now(),
+        scheme: this.#schemeFor(packet),
       });
 
       this.#log.push(view);
@@ -109,16 +113,33 @@ export default class RamsesApp extends Homey.App {
     });
   }
 
+  /** @returns {FanDevice[]} */
+  #fanDevices() {
+    return FAN_DRIVER_IDS.flatMap((id) => {
+      try {
+        const devices = /** @type {FanDevice[]} */ (this.homey.drivers.getDriver(id).getDevices());
+
+        return devices.filter((device) => device.unit);
+      } catch {
+        // The driver is not ready yet while the app is still starting.
+        return [];
+      }
+    });
+  }
+
   /** @returns {FanSource[]} */
   #fanSources() {
-    try {
-      const devices = /** @type {FanDevice[]} */ (this.homey.drivers.getDriver('fan').getDevices());
+    return this.#fanDevices().map((device) => device.source);
+  }
 
-      return devices.map((device) => device.source);
-    } catch {
-      // The driver is not ready yet while the app is still starting.
-      return [];
-    }
+  /**
+   * @param {import('./lib/ramses/Packet.js').Packet} packet
+   * @returns {import('./lib/ramses/FanScheme.js').FanScheme | undefined} the numbering of the unit it concerns
+   */
+  #schemeFor(packet) {
+    return this.#fanDevices()
+      .find(({ unit }) => unit.address === packet.src || unit.address === packet.dst)
+      ?.unit.scheme;
   }
 
   #registerWidgetSettings() {

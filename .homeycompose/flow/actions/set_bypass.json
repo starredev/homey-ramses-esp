@@ -1,0 +1,45 @@
+{
+  "id": "set_bypass",
+  "title": {
+    "en": "Set the bypass",
+    "nl": "Zet de bypass"
+  },
+  "titleFormatted": {
+    "en": "Set the bypass to [[mode]]",
+    "nl": "Zet de bypass op [[mode]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    },
+    {
+      "name": "mode",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "auto",
+          "label": {
+            "en": "Auto",
+            "nl": "Auto"
+          }
+        },
+        {
+          "id": "on",
+          "label": {
+            "en": "Open",
+            "nl": "Open"
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Closed",
+            "nl": "Dicht"
+          }
+        }
+      ]
+    }
+  ]
+}

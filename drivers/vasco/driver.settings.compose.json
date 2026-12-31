@@ -1,0 +1,284 @@
+[
+  {
+    "type": "group",
+    "label": {
+      "en": "Control",
+      "nl": "Bediening"
+    },
+    "children": [
+      {
+        "id": "remote_id",
+        "type": "text",
+        "label": {
+          "en": "Remote address",
+          "nl": "Adres van de afstandsbediening"
+        },
+        "value": "",
+        "hint": {
+          "en": "Homey sends commands in the name of a remote the unit is bound to, e.g. 29:173894. It is filled in automatically when the remote was seen on the bus.",
+          "nl": "Homey verstuurt commando's namens een afstandsbediening waaraan de unit gekoppeld is, bv. 29:173894. Wordt automatisch ingevuld als de remote op de bus gezien is."
+        }
+      },
+      {
+        "id": "poll_interval",
+        "type": "number",
+        "label": {
+          "en": "Ask for status every",
+          "nl": "Status opvragen elke"
+        },
+        "value": 5,
+        "min": 0,
+        "max": 60,
+        "units": {
+          "en": "min",
+          "nl": "min"
+        },
+        "hint": {
+          "en": "0 turns asking off; the unit still reports on its own.",
+          "nl": "0 zet opvragen uit; de unit meldt zich daarnaast zelf."
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Parameters",
+      "nl": "Parameters"
+    },
+    "children": [
+      {
+        "id": "params_status",
+        "type": "label",
+        "label": {
+          "en": "Supported by this unit",
+          "nl": "Ondersteund door deze unit"
+        },
+        "value": "-",
+        "hint": {
+          "en": "The values are read from the unit; a change is written to it, within the range the unit reports.",
+          "nl": "De waarden worden uit de unit gelezen; een wijziging wordt naar de unit geschreven, binnen het bereik dat de unit opgeeft."
+        }
+      },
+      {
+        "id": "param_0B",
+        "type": "number",
+        "label": {
+          "en": "High: supply",
+          "nl": "Hoogstand: toevoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "m³/h"
+        }
+      },
+      {
+        "id": "param_0C",
+        "type": "number",
+        "label": {
+          "en": "High: exhaust",
+          "nl": "Hoogstand: afvoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "m³/h"
+        }
+      },
+      {
+        "id": "param_53",
+        "type": "number",
+        "label": {
+          "en": "Party: supply",
+          "nl": "Partystand: toevoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "%"
+        }
+      },
+      {
+        "id": "param_54",
+        "type": "number",
+        "label": {
+          "en": "Party: exhaust",
+          "nl": "Partystand: afvoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "%"
+        }
+      },
+      {
+        "id": "param_09",
+        "type": "number",
+        "label": {
+          "en": "Medium: supply",
+          "nl": "Middenstand: toevoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "%"
+        }
+      },
+      {
+        "id": "param_0A",
+        "type": "number",
+        "label": {
+          "en": "Medium: exhaust",
+          "nl": "Middenstand: afvoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "%"
+        }
+      },
+      {
+        "id": "param_07",
+        "type": "number",
+        "label": {
+          "en": "Low: supply",
+          "nl": "Laagstand: toevoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "%"
+        }
+      },
+      {
+        "id": "param_08",
+        "type": "number",
+        "label": {
+          "en": "Low: exhaust",
+          "nl": "Laagstand: afvoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "%"
+        }
+      },
+      {
+        "id": "param_51",
+        "type": "number",
+        "label": {
+          "en": "Holiday: supply",
+          "nl": "Vakantiestand: toevoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "%"
+        }
+      },
+      {
+        "id": "param_52",
+        "type": "number",
+        "label": {
+          "en": "Holiday: exhaust",
+          "nl": "Vakantiestand: afvoer"
+        },
+        "value": 0,
+        "step": 1,
+        "units": {
+          "en": "%"
+        }
+      },
+      {
+        "id": "param_20",
+        "type": "number",
+        "label": {
+          "en": "Bypass: indoor temperature",
+          "nl": "Bypass: binnentemperatuur"
+        },
+        "value": 0,
+        "step": 0.1,
+        "units": {
+          "en": "°C"
+        }
+      },
+      {
+        "id": "param_24",
+        "type": "number",
+        "label": {
+          "en": "Pre-heater: outdoor temperature",
+          "nl": "Voorverwarming: buitentemperatuur"
+        },
+        "value": 0,
+        "step": 0.1,
+        "units": {
+          "en": "°C"
+        }
+      },
+      {
+        "id": "param_25",
+        "type": "number",
+        "label": {
+          "en": "Minimum supply temperature",
+          "nl": "Minimale toevoertemperatuur"
+        },
+        "value": 0,
+        "step": 0.1,
+        "units": {
+          "en": "°C"
+        }
+      },
+      {
+        "id": "param_2B",
+        "type": "number",
+        "label": {
+          "en": "Time to change filter",
+          "nl": "Filter vervangen na"
+        },
+        "value": 0,
+        "step": 30,
+        "units": {
+          "en": "days",
+          "nl": "dagen"
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Bus",
+      "nl": "Bus"
+    },
+    "children": [
+      {
+        "id": "model",
+        "type": "label",
+        "label": {
+          "en": "Model",
+          "nl": "Type"
+        },
+        "value": "-"
+      },
+      {
+        "id": "address",
+        "type": "label",
+        "label": {
+          "en": "Address",
+          "nl": "Adres"
+        },
+        "value": "-"
+      },
+      {
+        "id": "gateway",
+        "type": "label",
+        "label": {
+          "en": "Found through gateway",
+          "nl": "Gevonden via gateway"
+        },
+        "value": "-"
+      }
+    ]
+  }
+]

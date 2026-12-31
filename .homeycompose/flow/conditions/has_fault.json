@@ -1,0 +1,14 @@
+{
+  "id": "has_fault",
+  "title": {
+    "en": "The unit !{{has|has no}} fault",
+    "nl": "De unit !{{heeft|heeft geen}} storing"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    }
+  ]
+}

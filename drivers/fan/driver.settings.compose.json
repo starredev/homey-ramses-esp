@@ -28,8 +28,8 @@
         },
         "value": "auto",
         "hint": {
-          "en": "Brands number their modes differently. Automatic uses Orcon numbering and switches when the unit's remotes reveal another brand.",
-          "nl": "Merken nummeren hun standen verschillend. Automatisch gebruikt de Orcon-nummering en schakelt om als de remotes van de unit een ander merk verraden."
+          "en": "Brands number their modes differently. Automatic asks the unit who made it; without an answer it uses the Orcon numbering until a remote reveals another brand.",
+          "nl": "Merken nummeren hun standen verschillend. Automatisch vraagt de unit wie zijn fabrikant is; zonder antwoord geldt de Orcon-nummering tot een afstandsbediening een ander merk verraadt."
         },
         "values": [
           {
@@ -77,6 +77,19 @@
         ]
       },
       {
+        "id": "scheme_detected",
+        "type": "label",
+        "label": {
+          "en": "Detected brand",
+          "nl": "Herkend merk"
+        },
+        "value": "-",
+        "hint": {
+          "en": "The brand Automatic uses. A brand you choose yourself takes precedence.",
+          "nl": "Het merk dat Automatisch gebruikt. Een merk dat je zelf kiest, gaat voor."
+        }
+      },
+      {
         "id": "poll_interval",
         "type": "number",
         "label": {
@@ -113,8 +126,8 @@
         },
         "value": "-",
         "hint": {
-          "en": "Only heat recovery units (Orcon HRC, Vasco, ClimaRad and others) have parameters. The values are read from the unit; a change is written to it, within the range the unit reports.",
-          "nl": "Alleen warmteterugwinunits (Orcon HRC, Vasco, ClimaRad en andere) hebben parameters. De waarden worden uit de unit gelezen; een wijziging wordt naar de unit geschreven, binnen het bereik dat de unit opgeeft."
+          "en": "Only heat recovery units (Orcon HRC, ClimaRad and others) have parameters. A Vasco has its own; add it as a Vasco heat recovery unit. The values are read from the unit; a change is written to it, within the range the unit reports.",
+          "nl": "Alleen warmteterugwinunits (Orcon HRC, ClimaRad en andere) hebben parameters. Een Vasco heeft eigen parameters; voeg hem toe als Vasco WTW. De waarden worden uit de unit gelezen; een wijziging wordt naar de unit geschreven, binnen het bereik dat de unit opgeeft."
         }
       },
       {
@@ -252,14 +265,11 @@
         "id": "param_4B",
         "type": "number",
         "label": {
-          "en": "Night mode timer",
-          "nl": "Timer nachtstand"
+          "en": "Bypass test (0 auto, 1 open, 2 closed)",
+          "nl": "Bypasstest (0 auto, 1 open, 2 dicht)"
         },
         "value": 0,
-        "step": 10,
-        "units": {
-          "en": "min"
-        }
+        "step": 1
       },
       {
         "id": "param_4C",
@@ -278,14 +288,11 @@
         "id": "param_4E",
         "type": "number",
         "label": {
-          "en": "High mode timer",
-          "nl": "Timer hoog"
+          "en": "Humidity scenario (0 medium, 1 high)",
+          "nl": "Vochtscenario (0 midden, 1 hoog)"
         },
         "value": 0,
-        "step": 10,
-        "units": {
-          "en": "min"
-        }
+        "step": 1
       },
       {
         "id": "param_50",
@@ -304,13 +311,13 @@
         "id": "param_52",
         "type": "number",
         "label": {
-          "en": "Trickle mode timer",
-          "nl": "Timer minimum"
+          "en": "Humidity sensor sensitivity",
+          "nl": "Gevoeligheid vochtsensor"
         },
         "value": 0,
-        "step": 10,
+        "step": 0.1,
         "units": {
-          "en": "min"
+          "en": "%"
         }
       },
       {

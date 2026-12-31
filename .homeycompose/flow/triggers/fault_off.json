@@ -1,0 +1,14 @@
+{
+  "id": "fault_off",
+  "title": {
+    "en": "The fault of the unit is gone",
+    "nl": "De storing van de unit is weg"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    }
+  ]
+}

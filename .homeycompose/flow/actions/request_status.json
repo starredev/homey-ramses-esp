@@ -1,0 +1,14 @@
+{
+  "id": "request_status",
+  "title": {
+    "en": "Ask the unit for its status",
+    "nl": "Vraag de status van de unit op"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=fan|vasco"
+    }
+  ]
+}

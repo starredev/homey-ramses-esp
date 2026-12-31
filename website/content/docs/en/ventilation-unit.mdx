@@ -135,14 +135,15 @@ Remove them in **Insights** via the graph's menu.
 |---|---|---|
 | **Remote address** | automatic | Homey sends commands in the name of this address. See [above](#making-sure-homey-may-control-the-unit). |
 | **Brand** | Automatic | See [Brand](#brand). |
+| **Detected brand** | – | The brand *Automatic* uses, and whether the unit or a remote revealed it. |
 | **Ask for status every** | 5 min | How often Homey asks the unit for its status. `0` turns this off; the unit also reports on its own. |
 
 ### Brand
 
 Brands use the same messages, but **number their modes differently**. The same command means *Auto* on an Orcon and
-*High* on an Itho. With **Automatic**, Homey uses the Orcon numbering and switches as soon as the unit's remotes reveal
-another brand (Vasco/ClimaRad and Nuaire are recognisable). Itho cannot be told apart from Orcon: **if you have an
-Itho, choose Itho yourself.**
+*High* on an Itho. With **Automatic**, Homey asks the unit who made it (`10E0`) and uses the numbering of that brand. If
+the unit does not answer, Homey uses the Orcon numbering until its remotes reveal another brand (Vasco/ClimaRad and
+Nuaire are recognisable). **If the modes are wrong, choose your brand yourself.**
 
 | Brand | Modes |
 |---|---|
@@ -154,7 +155,7 @@ Itho, choose Itho yourself.**
 
 ### Parameters (heat recovery)
 
-Heat recovery units (Orcon HRC, Vasco, ClimaRad and others) have internal parameters. Homey reads them after adding the
+Heat recovery units (Orcon HRC, ClimaRad and others) have internal parameters. Homey reads them after adding the
 unit; *Supported by this unit* then shows **Yes** or **No**. Change a value and save, and Homey writes it to the unit, within the range the unit reports. The ranges below are
 the usual ones; a unit that reports no range of its own uses these.
 
@@ -166,7 +167,10 @@ the usual ones; a unit that reports no range of its own uses these.
 | Medium: supply / exhaust fan | 0–75 % |
 | High: supply / exhaust fan | 0–100 % |
 | Boost: supply and exhaust | 0–100 % |
-| Night, away, high, low, trickle mode timer | 0–180 min |
+| Bypass test | 0 auto, 1 open, 2 closed |
+| Away, low mode timer | 0–180 min |
+| Humidity scenario | 0 medium, 1 high |
+| Humidity sensor sensitivity | 0–25 % |
 | Humidity sensor overrun | 15–60 min |
 | Exhaust / supply temperature limit | 5–25 °C |
 | Comfort temperature | 0–30 °C |
@@ -176,6 +180,22 @@ the usual ones; a unit that reports no range of its own uses these.
 | Bypass hysteresis | 0.5–5 °C |
 | Pre-heater limit | −15 to −5 °C |
 | Pre-heater hysteresis | 0.5–5 °C |
+
+#### Vasco
+
+A Vasco has a device type of its own: add it as **Vasco heat recovery unit**. Homey asks the units
+who made them and lists only those of Vasco. Its parameters are then in the settings of
+the device. If you already use it as a *Ventilation unit*, add it alongside, move your flows and remove the old device.
+The table comes from a T500. Homey uses the range the unit itself reports, and only writes what the unit has reported first.
+
+| Parameter | Unit |
+|---|---|
+| High: supply / exhaust | m³/h |
+| Party, medium, low, holiday: supply / exhaust | % |
+| Bypass: indoor temperature | °C |
+| Pre-heater: outdoor temperature | °C |
+| Minimum supply temperature | °C |
+| Time to change filter | days |
 
 <Callout type="error">
 Parameters change the behaviour of your unit permanently. Note the old value before you change anything. Too little

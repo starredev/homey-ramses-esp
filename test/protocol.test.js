@@ -6,7 +6,7 @@ import { FanCommands, MAX_BOOST_MINUTES, StatusCode } from '../lib/ramses/comman
 import { decode, decodedCodes, Reading } from '../lib/ramses/decoders.js';
 import { FanMode, fanModes } from '../lib/ramses/FanMode.js';
 import {
-  DEFAULT_SCHEME, SCHEMES, schemeById, schemeBySuffix,
+  DEFAULT_SCHEME, SCHEMES, schemeById, schemeByOem, schemeBySuffix,
 } from '../lib/ramses/FanScheme.js';
 import {
   BROADCAST, isAddress, isDeviceAddress, NO_ADDRESS, Packet, unwrap,
@@ -192,6 +192,15 @@ describe('FanScheme', () => {
     assert.equal(schemeBySuffix('04'), null);
   });
 
+  it('finds the scheme by the maker a unit reports', () => {
+    assert.equal(schemeByOem('66'), SCHEMES.vasco);
+    assert.equal(schemeByOem('65'), SCHEMES.climarad);
+    assert.equal(schemeByOem('01'), SCHEMES.itho);
+    assert.equal(schemeByOem('6c'), SCHEMES.nuaire);
+    assert.equal(schemeByOem('6A'), null);
+    assert.equal(schemeByOem('FF'), null);
+  });
+
   it('lists the modes a user can choose', () => {
     assert.deepEqual(fanModes(), ['low', 'medium', 'high', 'auto', 'away', 'off']);
   });
@@ -314,8 +323,8 @@ describe('decode', () => {
     const unit = '000001C8260E0467FFFFFFFFFFFFFFFFFFFF564D432D31355250303100';
     const sensor = '000001C8510E0167FEFFFFFFFFFF040B07E6564D532D3135434D313700000000000000000000';
 
-    assert.deepEqual(decode(parsed(`RP --- 29:233244 18:203612 --:------ 10E0 029 ${unit}`)), { model: 'VMC-15RP01' });
-    assert.deepEqual(decode(parsed(`RP --- 37:044778 18:203612 --:------ 10E0 038 ${sensor}`)), { model: 'VMS-15CM17' });
+    assert.deepEqual(decode(parsed(`RP --- 29:233244 18:203612 --:------ 10E0 029 ${unit}`)), { model: 'VMC-15RP01', brand: SCHEMES.orcon });
+    assert.deepEqual(decode(parsed(`RP --- 37:044778 18:203612 --:------ 10E0 038 ${sensor}`)), { model: 'VMS-15CM17', brand: SCHEMES.orcon });
     assert.deepEqual(decode(parsed('RP --- 37:044778 18:203612 --:------ 10E0 003 000001')), {});
   });
 
@@ -349,7 +358,8 @@ describe('FanCommands', () => {
     const vasco = new FanCommands({ remote: '29:173894', unit: '32:123456', scheme: SCHEMES.vasco });
 
     assert.equal(vasco.setMode('auto').payload, '000506');
-    assert.equal(vasco.boost(30).payload, '00001E');
+    // As its own remote VMN-17LMP01 sends it.
+    assert.equal(vasco.boost(30).payload, '00021E04060000');
   });
 
   it('resets the filter and requests the status', () => {

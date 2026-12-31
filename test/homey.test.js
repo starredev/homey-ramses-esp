@@ -11,6 +11,7 @@ import { FlowCardSet } from '../lib/homey/flows/FlowCardSet.js';
 import { GatewayCards, GatewayFlowCards } from '../lib/homey/flows/GatewayFlowCards.js';
 import { RemoteCards, RemoteFlowCards, SENSOR_PREFIX } from '../lib/homey/flows/RemoteFlowCards.js';
 import { GatewayRegistry } from '../lib/homey/GatewayRegistry.js';
+import { SCHEMES } from '../lib/ramses/FanScheme.js';
 import { PacketPresenter, RingBuffer } from '../lib/homey/PacketPresenter.js';
 import {
   DevicePairing,
@@ -77,6 +78,24 @@ describe('CapabilityStore', () => {
     assert.equal(store.has('measure_humidity'), false);
   });
 
+  it('ends on the last value when it returns while a write is still busy', async () => {
+    const host = new FakeCapabilityHost(['alarm_ramses_fault']);
+    const store = new CapabilityStore(host, recordingLogger());
+    const write = host.setCapabilityValue.bind(host);
+
+    await store.set('alarm_ramses_fault', false);
+    host.setCapabilityValue = async (id, value) => {
+      await new Promise((resolve) => {
+        setImmediate(resolve);
+      });
+      await write(id, value);
+    };
+
+    await Promise.all([store.set('alarm_ramses_fault', true), store.set('alarm_ramses_fault', false)]);
+
+    assert.equal(store.get('alarm_ramses_fault'), false);
+  });
+
   it('logs failed writes instead of throwing', async () => {
     const host = new FakeCapabilityHost(['measure_co2']);
     const logger = recordingLogger();
@@ -85,6 +104,36 @@ describe('CapabilityStore', () => {
     await new CapabilityStore(host, logger).set('measure_co2', 1);
 
     assert.equal(logger.errors.length, 1);
+  });
+
+  it('adds capabilities one at a time, as Homey loses those added at once', async () => {
+    const host = new FakeCapabilityHost();
+    const readings = new ReadingCapabilities(new CapabilityStore(host, recordingLogger()));
+
+    // Homey reads the list, and writes it back a moment later.
+    host.addCapability = async (id) => {
+      const before = new Map(host.values);
+
+      await new Promise((resolve) => {
+        setImmediate(resolve);
+      });
+
+      if (id === 'measure_co2') {
+        throw new Error('busy');
+      }
+
+      host.values = before.set(id, null);
+    };
+
+    const results = await Promise.allSettled([
+      readings.apply('supplyFlow', 62.5),
+      readings.apply('co2', 650),
+      readings.apply('exhaustFlow', 28.3),
+      readings.apply('supplyFlow', 63),
+    ]);
+
+    assert.deepEqual(results.map(({ status }) => status), ['fulfilled', 'rejected', 'fulfilled', 'fulfilled']);
+    assert.deepEqual([...host.values], [['measure_ramses_supply_flow', 63], ['measure_ramses_exhaust_flow', 28.3]]);
   });
 
   it('adds and removes capabilities, with options only when given', async () => {
@@ -261,6 +310,13 @@ describe('GatewayRegistry', () => {
 });
 
 describe('PacketPresenter', () => {
+  it('names the mode in the numbering of the unit', () => {
+    const state = packet(`I --- ${UNIT} --:------ ${UNIT} 31D9 003 000002`);
+
+    assert.equal(PacketPresenter.packet(state, { gateway: GATEWAY, time: 1 }).decoded.mode, 'medium');
+    assert.equal(PacketPresenter.packet(state, { gateway: GATEWAY, time: 1, scheme: SCHEMES.vasco }).decoded.mode, 'low');
+  });
+
   it('presents a packet for the live view with what it carries', () => {
     const view = PacketPresenter.packet(packet(`045  I --- ${REMOTE} ${UNIT} --:------ 22F3 003 00001E`), {
       gateway: GATEWAY,
@@ -570,6 +626,54 @@ describe('DevicePairing', () => {
 
     assert.deepEqual(remotes.map((device) => device.store?.gateway), ['18:000001']);
     assert.equal(remotes[0].settings?.remote_id, undefined);
+  });
+
+  describe('of one brand', () => {
+    const OTHER = '29:210000';
+    const THIRD = '20:029000';
+    const info = (/** @type {string} */ id, /** @type {string} */ oem) => {
+      return packet(`RP --- ${id} ${GATEWAY} --:------ 10E0 030 000001C83A190F${oem}FFFFFFFFFFFFFFFFFFFF564D442D3137525053303100`);
+    };
+
+    /**
+     * @param {Record<string, string>} makers what each unit answers, by address
+     * @returns {Promise<{ names: string[], asked: number }>}
+     */
+    async function pair(makers) {
+      const registry = new GatewayRegistry();
+      const timers = new FakeTimers();
+      const { gateway, connection } = gatewayWith();
+
+      registry.add(gateway);
+      connection.connect();
+
+      for (const id of [UNIT, OTHER, THIRD]) {
+        connection.hear(packet(` I --- ${id} --:------ ${id} 31D9 003 000001`));
+      }
+
+      const result = new DevicePairing({ registry, timers }).scanBrand({
+        role: Role.FAN, paired: new Set(), name, unsureName: (id) => `Unsure ${id}`,
+      }, SCHEMES.vasco);
+
+      await timers.advance(DevicePairing.POLL_MS, DevicePairing.POLL_MS);
+
+      for (const [id, oem] of Object.entries(makers)) {
+        connection.hear(info(id, oem));
+      }
+
+      await timers.advance(6 * DevicePairing.POLL_MS, DevicePairing.POLL_MS);
+
+      return { names: (await result).map((device) => device.name).sort(), asked: connection.sent.length };
+    }
+
+    it('offers only units that name it as their maker, and asks the silent ones again', async () => {
+      assert.deepEqual(await pair({ [UNIT]: '66', [OTHER]: '67' }), { names: [`Device ${UNIT}`], asked: 4 });
+    });
+
+    it('offers the silent units as unsure when none names it, and none of another brand', async () => {
+      assert.deepEqual((await pair({ [UNIT]: '67', [OTHER]: '6A' })).names, [`Unsure ${THIRD}`]);
+      assert.deepEqual((await pair({ [UNIT]: '67', [OTHER]: '67', [THIRD]: '01' })).names, []);
+    });
   });
 
   it('keeps scanning until a device talks', async () => {
